@@ -11,33 +11,72 @@ export function AuthProvider({ children }) {
     () => sessionStorage.getItem("token") || ""
   );
 
-  function login(newEmail, newToken) {
-    sessionStorage.setItem("email", newEmail);
-    sessionStorage.setItem("token", newToken);
+  async function login(email, password) {
+    try {
+      const response = await fetch("/api/users/logon", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      });
 
-    setEmail(newEmail);
-    setToken(newToken);
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.name || !data.csrfToken) {
+        return {
+          success: false,
+          error:
+            data.message ||
+            "Authentication failed. Please check your login details.",
+        };
+      }
+
+      sessionStorage.setItem("email", data.name);
+      sessionStorage.setItem("token", data.csrfToken);
+
+      setEmail(data.name);
+      setToken(data.csrfToken);
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message || "An error occurred while logging in.",
+      };
+    }
   }
 
   async function logout() {
     try {
-      if (token) {
-        await fetch("/api/users/logoff", {
-          method: "POST",
-          headers: {
-            "X-CSRF-TOKEN": token,
-          },
-          credentials: "include",
-        });
+      const response = await fetch("/api/users/logoff", {
+        method: "POST",
+        headers: {
+          "X-CSRF-TOKEN": token,
+        },
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        return {
+          success: false,
+          error: "Failed to log out. Please try again.",
+        };
       }
-    } catch {
-      // Clear the local session even if the logout request fails.
-    } finally {
+
       sessionStorage.removeItem("email");
       sessionStorage.removeItem("token");
 
       setEmail("");
       setToken("");
+
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message || "An error occurred while logging out.",
+      };
     }
   }
 

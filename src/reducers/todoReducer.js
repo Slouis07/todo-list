@@ -177,6 +177,6 @@ export function todoReducer(state, action) {
       };
 
     default:
-      return state;
+      throw new Error(`Unknown action type: ${action.type}`);
   }
 }
