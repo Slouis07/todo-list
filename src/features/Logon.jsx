@@ -16,28 +16,11 @@ function Logon() {
     setAuthError("");
 
     try {
-      const response = await fetch("/api/users/logon", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
+      const result = await login(email, password);
 
-      const data = await response.json();
-
-      if (response.status === 200 && data.email && data.csrfToken) {
-        login(data.email, data.csrfToken);
-      } else {
-        setAuthError(
-          `Authentication failed: ${
-            data?.message || "Please check your login details."
-          }`
-        );
+      if (!result.success) {
+        setAuthError(result.error);
       }
-    } catch (error) {
-      setAuthError(`Error: ${error.name} | ${error.message}`);
     } finally {
       setIsLoggingOn(false);
     }
