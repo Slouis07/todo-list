@@ -6,21 +6,37 @@ function TodoList({
   onCompleteTodo,
   onUpdateTodo,
   dataVersion,
+  statusFilter = "all",
 }) {
   const filteredTodoList = useMemo(() => {
-    return {
-      version: dataVersion,
-      todos: todoList.filter((todo) => !todo.isCompleted),
-    };
-  }, [todoList, dataVersion]);
+    return todoList.filter((todo) => {
+      if (statusFilter === "completed") {
+        return todo.isCompleted;
+      }
+
+      if (statusFilter === "active") {
+        return !todo.isCompleted;
+      }
+
+      return true;
+    });
+  }, [todoList, statusFilter, dataVersion]);
+
+  let emptyMessage = "No todos found.";
+
+  if (statusFilter === "active") {
+    emptyMessage = "No active todos.";
+  } else if (statusFilter === "completed") {
+    emptyMessage = "No completed todos.";
+  }
 
   return (
     <>
-      {filteredTodoList.todos.length === 0 ? (
-        <p>Add todo above to get started</p>
+      {filteredTodoList.length === 0 ? (
+        <p>{emptyMessage}</p>
       ) : (
         <ul>
-          {filteredTodoList.todos.map((todo) => (
+          {filteredTodoList.map((todo) => (
             <TodoListItem
               key={todo.id}
               todo={todo}
