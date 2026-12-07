@@ -24,7 +24,7 @@ export function AuthProvider({ children }) {
 
       const data = await response.json().catch(() => ({}));
 
-      if (!response.ok || !data.email || !data.csrfToken) {
+      if (!response.ok || !data.name || !data.csrfToken) {
         return {
           success: false,
           error:
@@ -33,10 +33,10 @@ export function AuthProvider({ children }) {
         };
       }
 
-      sessionStorage.setItem("email", data.email);
+      sessionStorage.setItem("email", data.name);
       sessionStorage.setItem("token", data.csrfToken);
 
-      setEmail(data.email);
+      setEmail(data.name);
       setToken(data.csrfToken);
 
       return { success: true };
