@@ -1,18 +1,25 @@
 import { useEffect, useReducer } from "react";
-import TodoForm from "./TodoForm";
-import TodoList from "./TodoList/TodoList";
-import SortBy from "../../shared/SortBy";
-import FilterInput from "../../shared/FilterInput";
-import useDebounce from "../../utils/useDebounce";
-import { useAuth } from "../../contexts/AuthContext";
+import { useSearchParams } from "react-router";
+
+import TodoForm from "../features/Todos/TodoForm";
+import TodoList from "../features/Todos/TodoList/TodoList";
+import StatusFilter from "../features/Todos/StatusFilter";
+
+import SortBy from "../shared/SortBy";
+import FilterInput from "../shared/FilterInput";
+
+import useDebounce from "../utils/useDebounce";
+import { useAuth } from "../contexts/AuthContext";
+
 import {
   todoReducer,
   initialTodoState,
   TODO_ACTIONS,
-} from "../../reducers/todoReducer";
+} from "../reducers/todoReducer";
 
 function TodosPage() {
   const { token } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [state, dispatch] = useReducer(
     todoReducer,
@@ -32,7 +39,28 @@ function TodosPage() {
 
   const debouncedFilterTerm = useDebounce(filterTerm, 300);
 
-  // Fetch todos when authentication, sorting, or filtering changes.
+  const statusFilter = searchParams.get("status") || "all";
+
+  const pageParam = Number.parseInt(
+    searchParams.get("page") || "0",
+    10
+  );
+
+  const limitParam = Number.parseInt(
+    searchParams.get("limit") || "10",
+    10
+  );
+
+  const page =
+    Number.isInteger(pageParam) && pageParam >= 0 ? pageParam : 0;
+
+  const limit =
+    Number.isInteger(limitParam) && limitParam > 0
+      ? limitParam
+      : 10;
+
+  // Fetch todos when authentication, sorting, searching,
+  // or URL-based pagination changes.
   useEffect(() => {
     async function fetchTodos() {
       dispatch({ type: TODO_ACTIONS.FETCH_START });
@@ -41,7 +69,8 @@ function TodosPage() {
         const paramsObject = {
           sortBy,
           sortDirection,
-          limit: 100,
+          page,
+          limit,
         };
 
         if (debouncedFilterTerm) {
@@ -69,7 +98,7 @@ function TodosPage() {
 
         dispatch({
           type: TODO_ACTIONS.FETCH_SUCCESS,
-          payload: data.tasks,
+          payload: data.tasks || [],
         });
       } catch (error) {
         const isFilterRequest =
@@ -90,7 +119,26 @@ function TodosPage() {
     if (token) {
       fetchTodos();
     }
-  }, [token, sortBy, sortDirection, debouncedFilterTerm]);
+  }, [
+    token,
+    sortBy,
+    sortDirection,
+    debouncedFilterTerm,
+    page,
+    limit,
+  ]);
+
+  function updatePage(newPage) {
+    const newParams = new URLSearchParams(searchParams);
+
+    newParams.set("page", String(newPage));
+
+    if (!newParams.has("limit")) {
+      newParams.set("limit", String(limit));
+    }
+
+    setSearchParams(newParams);
+  }
 
   // Add a todo with an optimistic update.
   async function addTodo(todoTitle) {
@@ -236,10 +284,13 @@ function TodosPage() {
   }
 
   return (
-    <div>
+    <main>
+      <h2>My Todos</h2>
+
       {error && (
         <div>
           <p>{error}</p>
+
           <button
             type="button"
             onClick={() =>
@@ -268,53 +319,83 @@ function TodosPage() {
 
           <button
             type="button"
-            onClick={() =>
-              dispatch({ type: TODO_ACTIONS.RESET_FILTERS })
-            }
+            onClick={() => {
+              dispatch({ type: TODO_ACTIONS.RESET_FILTERS });
+
+              const newParams = new URLSearchParams(searchParams);
+              newParams.set("page", "0");
+              setSearchParams(newParams);
+            }}
           >
             Reset Filters
           </button>
         </div>
       )}
 
-      {isTodoListLoading && <p>Loading todos...</p>}
+      <StatusFilter />
 
       <SortBy
         sortBy={sortBy}
         sortDirection={sortDirection}
-        onSortByChange={(value) =>
+        onSortByChange={(value) => {
           dispatch({
             type: TODO_ACTIONS.SET_SORT_BY,
             payload: value,
-          })
-        }
-        onSortDirectionChange={(value) =>
+          });
+          updatePage(0);
+        }}
+        onSortDirectionChange={(value) => {
           dispatch({
             type: TODO_ACTIONS.SET_SORT_DIRECTION,
             payload: value,
-          })
-        }
+          });
+          updatePage(0);
+        }}
       />
 
       <FilterInput
         filterTerm={filterTerm}
-        onFilterChange={(value) =>
+        onFilterChange={(value) => {
           dispatch({
             type: TODO_ACTIONS.SET_FILTER_TERM,
             payload: value,
-          })
-        }
+          });
+          updatePage(0);
+        }}
       />
 
       <TodoForm onAddTodo={addTodo} />
+
+      {isTodoListLoading && <p>Loading todos...</p>}
 
       <TodoList
         todoList={todoList}
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
         dataVersion={dataVersion}
+        statusFilter={statusFilter}
       />
-    </div>
+
+      <div>
+        <button
+          type="button"
+          onClick={() => updatePage(page - 1)}
+          disabled={page === 0 || isTodoListLoading}
+        >
+          Previous
+        </button>
+
+        <span> Page {page + 1} </span>
+
+        <button
+          type="button"
+          onClick={() => updatePage(page + 1)}
+          disabled={todoList.length < limit || isTodoListLoading}
+        >
+          Next
+        </button>
+      </div>
+    </main>
   );
 }
 

@@ -1,18 +1,20 @@
 import { useAuth } from "../contexts/AuthContext";
+import Navigation from "./Navigation";
+import Logoff from "./Logoff";
 
 function Header() {
-  const { email, isAuthenticated, logout } = useAuth();
+  const { email, isAuthenticated } = useAuth();
 
   return (
     <header>
       <h1>Todo List</h1>
 
+      <Navigation />
+
       {isAuthenticated && (
         <div>
           <span>{email}</span>
-          <button type="button" onClick={logout}>
-            Log Off
-          </button>
+          <Logoff />
         </div>
       )}
     </header>
