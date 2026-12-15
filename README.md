@@ -28,7 +28,7 @@ No public deployment is configured yet. Once the application is deployed, the li
 
 ### Mobile
 
-![Todo List app on mobile](public/todos-mobile.png)
+![Todo List app on mobile](https://github.com/user-attachments/assets/7e776c50-635b-4425-81b2-e2f29a3f89a8)
 
 ## Technologies Used
 
