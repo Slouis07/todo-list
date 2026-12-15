@@ -24,7 +24,7 @@ No public deployment is configured yet. Once the application is deployed, the li
 
 ### Desktop
 
-![Todo List app on desktop](public/todos-desktop.png)
+![Todo List app on desktop](https://github.com/user-attachments/assets/21e4adb0-170b-4d76-a2ad-d860e8fa0753)
 
 ### Mobile
 
