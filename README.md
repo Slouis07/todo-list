@@ -4,7 +4,7 @@ A polished, responsive todo application for creating, organizing, completing, ed
 
 ## Live Demo
 
-No public deployment is configured yet. Once the application is deployed, the live URL will be listed here.
+No public deployment is configured yet. May add one in the future.
 
 ## Features
 
