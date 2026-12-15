@@ -4,22 +4,26 @@ function SortBy({
   onSortByChange,
   onSortDirectionChange,
 }) {
+  const isSortingByDate = sortBy === "createdAt";
+
   return (
-    <div>
-      <div>
-        <label htmlFor="sortBy">Sort by:</label>
+    <div className="sort-controls">
+      <div className="toolbar-control">
+        <label htmlFor="sortBy">Sort tasks by</label>
+
         <select
           id="sortBy"
           value={sortBy}
           onChange={(event) => onSortByChange(event.target.value)}
         >
-          <option value="createdAt">Created At</option>
-          <option value="title">Title</option>
+          <option value="createdAt">Date added</option>
+          <option value="title">Task name</option>
         </select>
       </div>
 
-      <div>
-        <label htmlFor="sortDirection">Order:</label>
+      <div className="toolbar-control">
+        <label htmlFor="sortDirection">Order</label>
+
         <select
           id="sortDirection"
           value={sortDirection}
@@ -27,8 +31,17 @@ function SortBy({
             onSortDirectionChange(event.target.value)
           }
         >
-          <option value="desc">Descending</option>
-          <option value="asc">Ascending</option>
+          {isSortingByDate ? (
+            <>
+              <option value="desc">Newest first</option>
+              <option value="asc">Oldest first</option>
+            </>
+          ) : (
+            <>
+              <option value="asc">A–Z</option>
+              <option value="desc">Z–A</option>
+            </>
+          )}
         </select>
       </div>
     </div>

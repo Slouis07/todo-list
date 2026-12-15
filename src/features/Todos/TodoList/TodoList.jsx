@@ -5,7 +5,7 @@ function TodoList({
   todoList,
   onCompleteTodo,
   onUpdateTodo,
-  dataVersion,
+  onDeleteTodo,
   statusFilter = "all",
 }) {
   const filteredTodoList = useMemo(() => {
@@ -20,33 +20,50 @@ function TodoList({
 
       return true;
     });
-  }, [todoList, statusFilter, dataVersion]);
+  }, [todoList, statusFilter]);
 
-  let emptyMessage = "No todos found.";
+  const emptyMessages = {
+    all: {
+      title: "No tasks yet",
+      description: "Add your first task above to get started.",
+    },
+    active: {
+      title: "All caught up!",
+      description: "You don't have any active tasks.",
+    },
+    completed: {
+      title: "Nothing completed yet",
+      description: "Completed tasks will appear here.",
+    },
+  };
 
-  if (statusFilter === "active") {
-    emptyMessage = "No active todos.";
-  } else if (statusFilter === "completed") {
-    emptyMessage = "No completed todos.";
+  const emptyState = emptyMessages[statusFilter] || emptyMessages.all;
+
+  if (filteredTodoList.length === 0) {
+    return (
+      <div className="empty-state">
+        <div className="empty-state-icon" aria-hidden="true">
+          ✓
+        </div>
+
+        <h3>{emptyState.title}</h3>
+        <p>{emptyState.description}</p>
+      </div>
+    );
   }
 
   return (
-    <>
-      {filteredTodoList.length === 0 ? (
-        <p>{emptyMessage}</p>
-      ) : (
-        <ul>
-          {filteredTodoList.map((todo) => (
-            <TodoListItem
-              key={todo.id}
-              todo={todo}
-              onCompleteTodo={onCompleteTodo}
-              onUpdateTodo={onUpdateTodo}
-            />
-          ))}
-        </ul>
-      )}
-    </>
+    <ul className="todo-list">
+      {filteredTodoList.map((todo) => (
+        <TodoListItem
+          key={todo.id}
+          todo={todo}
+          onCompleteTodo={onCompleteTodo}
+          onUpdateTodo={onUpdateTodo}
+          onDeleteTodo={onDeleteTodo}
+        />
+      ))}
+    </ul>
   );
 }
 

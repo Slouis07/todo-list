@@ -1,6 +1,7 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 
 function Logoff() {
   const { logout } = useAuth();
@@ -15,11 +16,11 @@ function Logoff() {
     try {
       const result = await logout();
 
-      if (result.success) {
-        navigate("/login", { replace: true });
-      } else {
+      if (result.error) {
         setError(result.error);
       }
+
+      navigate("/login", { replace: true });
     } finally {
       setIsLoggingOut(false);
     }
