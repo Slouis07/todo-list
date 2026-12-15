@@ -25,17 +25,17 @@ function StatusFilter() {
   }
 
   return (
-    <div>
-      <label htmlFor="statusFilter">Show:</label>
+    <div className="toolbar-control status-control">
+      <label htmlFor="statusFilter">Show</label>
 
       <select
         id="statusFilter"
         value={currentStatus}
         onChange={handleStatusChange}
       >
-        <option value="all">All Todos</option>
-        <option value="active">Active Todos</option>
-        <option value="completed">Completed Todos</option>
+        <option value="all">All tasks</option>
+        <option value="active">Active</option>
+        <option value="completed">Completed</option>
       </select>
     </div>
   );

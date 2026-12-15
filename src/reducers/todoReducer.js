@@ -15,6 +15,8 @@ export const TODO_ACTIONS = {
   UPDATE_TODO_SUCCESS: "UPDATE_TODO_SUCCESS",
   UPDATE_TODO_ERROR: "UPDATE_TODO_ERROR",
 
+  DELETE_TODO_SUCCESS: "DELETE_TODO_SUCCESS",
+
   SET_SORT_BY: "SET_SORT_BY",
   SET_SORT_DIRECTION: "SET_SORT_DIRECTION",
   SET_FILTER_TERM: "SET_FILTER_TERM",
@@ -32,7 +34,6 @@ export const initialTodoState = {
   sortBy: "createdAt",
   sortDirection: "desc",
   filterTerm: "",
-  dataVersion: 0,
 };
 
 export function todoReducer(state, action) {
@@ -75,7 +76,6 @@ export function todoReducer(state, action) {
         todoList: state.todoList.map((todo) =>
           todo.id === action.tempId ? action.savedTodo : todo
         ),
-        dataVersion: state.dataVersion + 1,
       };
 
     case TODO_ACTIONS.ADD_TODO_ERROR:
@@ -92,16 +92,13 @@ export function todoReducer(state, action) {
         ...state,
         todoList: state.todoList.map((todo) =>
           todo.id === action.id
-            ? { ...todo, isCompleted: true }
+            ? { ...todo, isCompleted: action.isCompleted }
             : todo
         ),
       };
 
     case TODO_ACTIONS.COMPLETE_TODO_SUCCESS:
-      return {
-        ...state,
-        dataVersion: state.dataVersion + 1,
-      };
+      return state;
 
     case TODO_ACTIONS.COMPLETE_TODO_ERROR:
       return {
@@ -121,10 +118,7 @@ export function todoReducer(state, action) {
       };
 
     case TODO_ACTIONS.UPDATE_TODO_SUCCESS:
-      return {
-        ...state,
-        dataVersion: state.dataVersion + 1,
-      };
+      return state;
 
     case TODO_ACTIONS.UPDATE_TODO_ERROR:
       return {
@@ -135,6 +129,14 @@ export function todoReducer(state, action) {
             : todo
         ),
         error: action.payload,
+      };
+
+    case TODO_ACTIONS.DELETE_TODO_SUCCESS:
+      return {
+        ...state,
+        todoList: state.todoList.filter(
+          (todo) => todo.id !== action.id
+        ),
       };
 
     case TODO_ACTIONS.SET_SORT_BY:

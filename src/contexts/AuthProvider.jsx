@@ -1,6 +1,6 @@
-import { createContext, useContext, useState } from "react";
 
-const AuthContext = createContext(null);
+import { useState, useCallback } from "react";
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [email, setEmail] = useState(
@@ -10,6 +10,14 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(
     () => sessionStorage.getItem("token") || ""
   );
+
+  const expireSession = useCallback(() => {
+    sessionStorage.removeItem("email");
+    sessionStorage.removeItem("token");
+
+    setEmail("");
+    setToken("");
+  }, []);
 
   async function login(email, password) {
     try {
@@ -49,6 +57,8 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
+    let logoutError = "";
+
     try {
       const response = await fetch("/api/users/logoff", {
         method: "POST",
@@ -58,26 +68,20 @@ export function AuthProvider({ children }) {
         credentials: "include",
       });
 
-      if (!response.ok) {
-        return {
-          success: false,
-          error: "Failed to log out. Please try again.",
-        };
+      if (!response.ok && response.status !== 401) {
+        logoutError = "The server could not complete the logout.";
       }
-
-      sessionStorage.removeItem("email");
-      sessionStorage.removeItem("token");
-
-      setEmail("");
-      setToken("");
-
-      return { success: true };
-    } catch (error) {
-      return {
-        success: false,
-        error: error.message || "An error occurred while logging out.",
-      };
+    } catch {
+      logoutError = "The server could not be reached.";
+    } finally {
+      // Always clear local authentication information.
+      expireSession();
     }
+
+    return {
+      success: true,
+      error: logoutError,
+    };
   }
 
   const value = {
@@ -86,6 +90,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(token),
     login,
     logout,
+    expireSession,
   };
 
   return (
@@ -95,12 +100,3 @@ export function AuthProvider({ children }) {
   );
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-
-  return context;
-}

@@ -1,38 +1,52 @@
 import { useRef, useState } from "react";
 import TextInputWithLabel from "../../shared/TextInputWithLabel";
-import { isValidTodoTitle } from "../../utils/todoValidation";
+import {
+  isValidTodoTitle,
+  MAX_TODO_LENGTH,
+} from "../../utils/todoValidation";
 
 function TodoForm({ onAddTodo }) {
-  const inputRef = useRef();
+  const inputRef = useRef(null);
   const [workingTodoTitle, setWorkingTodoTitle] = useState("");
 
-  const handleAddTodo = (event) => {
+  const isValid = isValidTodoTitle(workingTodoTitle);
+
+  function handleAddTodo(event) {
     event.preventDefault();
 
-    if (isValidTodoTitle(workingTodoTitle)) {
-      onAddTodo(workingTodoTitle.trim());
+    if (!isValid) return;
 
-      setWorkingTodoTitle("");
+    onAddTodo(workingTodoTitle.trim());
 
-      inputRef.current.focus();
-    }
-  };
+    setWorkingTodoTitle("");
+    inputRef.current?.focus();
+  }
 
   return (
-    <form onSubmit={handleAddTodo}>
-      <TextInputWithLabel
-        elementId="todoTitle"
-        labelText="Todo"
-        ref={inputRef}
-        value={workingTodoTitle}
-        onChange={(event) => setWorkingTodoTitle(event.target.value)}
-      />
+    <form onSubmit={handleAddTodo} className="add-todo-form">
+      <div className="add-todo-input">
+        <TextInputWithLabel
+          elementId="todoTitle"
+          labelText="Add a task"
+          ref={inputRef}
+          value={workingTodoTitle}
+          maxLength={MAX_TODO_LENGTH}
+          onChange={(event) =>
+            setWorkingTodoTitle(event.target.value)
+          }
+        />
+
+        <span className="character-count">
+          {workingTodoTitle.length}/{MAX_TODO_LENGTH}
+        </span>
+      </div>
 
       <button
         type="submit"
-        disabled={!isValidTodoTitle(workingTodoTitle)}
+        className="add-todo-button"
+        disabled={!isValid}
       >
-        Add Todo
+        <span aria-hidden="true">+</span> Add Task
       </button>
     </form>
   );

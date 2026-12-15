@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
+import { useNavigate } from "react-router";
 
 function ProfilePage() {
-  const { email, token } = useAuth();
+  const { email, token, expireSession } = useAuth();
+  const navigate = useNavigate();
 
   const [stats, setStats] = useState({
     total: 0,
@@ -26,6 +28,12 @@ function ProfilePage() {
           },
           credentials: "include",
         });
+
+        if (response.status === 401) {
+          expireSession();
+          navigate("/login", { replace: true });
+          return;
+        }
 
         if (!response.ok) {
           throw new Error("Failed to load profile statistics.");
@@ -58,7 +66,7 @@ function ProfilePage() {
     if (token) {
       fetchProfileStats();
     }
-  }, [token]);
+  }, [token, expireSession, navigate]);
 
   return (
     <main>
