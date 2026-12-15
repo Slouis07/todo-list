@@ -1,4 +1,3 @@
-
 import { useState, useCallback } from "react";
 import { AuthContext } from "./authContext";
 
@@ -74,7 +73,6 @@ export function AuthProvider({ children }) {
     } catch {
       logoutError = "The server could not be reached.";
     } finally {
-      // Always clear local authentication information.
       expireSession();
     }
 

@@ -59,7 +59,6 @@ function TodoListItem({
     try {
       await onDeleteTodo(todo.id);
     } catch {
-      // The parent component displays the error.
     } finally {
       setIsDeleting(false);
     }
